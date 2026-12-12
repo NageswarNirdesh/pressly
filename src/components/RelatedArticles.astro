@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+
+interface Props {
+  category: string;
+  currentSlug: string;
+}
+
+const { category, currentSlug } = Astro.props;
+
+const allArticles = await getCollection('articles');
+
+const related = allArticles
+  .filter(
+    (entry) =>
+      entry.data.category === category &&
+      !entry.data.draft &&
+      entry.slug !== currentSlug,
+  )
+  .sort((a, b) => {
+    // Sort descending by date string (ISO 8601 compares correctly as strings)
+    return b.data.date.localeCompare(a.data.date);
+  })
+  .slice(0, 3);
+---
+
+{related.length > 0 && (
+  <section aria-labelledby="related-heading" class="mt-12 border-t border-gray-200 dark:border-gray-700 pt-10">
+    <h2
+      id="related-heading"
+      class="font-serif font-bold text-xl text-gray-900 dark:text-gray-100 mb-6"
+    >
+      More from {category}
+    </h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {related.map((entry) => {
+        const formattedDate = new Date(entry.data.date).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        });
+
+        return (
+          <a
+            href={`/${entry.slug}`}
+            class="group flex flex-col bg-white dark:bg-gray-800 rounded-lg overflow-hidden border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow duration-200"
+          >
+            {/* Featured image */}
+            {entry.data.featuredImage ? (
+              <figure class="aspect-video overflow-hidden">
+                <img
+                  src={entry.data.featuredImage}
+                  alt={entry.data.title}
+                  loading="lazy"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              </figure>
+            ) : (
+              <figure class="aspect-video bg-gray-100 dark:bg-gray-700">
+                <span class="sr-only">No image available</span>
+              </figure>
+            )}
+
+            {/* Card body */}
+            <div class="p-4 flex flex-col flex-1">
+              <h3 class="font-serif font-bold text-sm leading-snug text-gray-900 dark:text-gray-100 line-clamp-2 group-hover:text-accent-600 dark:group-hover:text-accent-400 transition-colors">
+                {entry.data.title}
+              </h3>
+              <time
+                datetime={entry.data.date}
+                class="mt-auto pt-3 text-xs text-gray-400 dark:text-gray-500"
+              >
+                {formattedDate}
+              </time>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+)}

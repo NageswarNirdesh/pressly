@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site.ts';
+---
+
+<BaseLayout
+  title={`Search | ${siteConfig.name}`}
+  description="Search all articles"
+>
+  <main id="main-content" class="flex-1">
+    <div class="max-w-4xl mx-auto px-4 py-8">
+      <h1 class="font-serif text-3xl font-bold text-gray-900 dark:text-white mb-8">
+        Search Articles
+      </h1>
+
+      <!--
+        Pagefind UI — files are generated at build time by running:
+          npx pagefind --site dist
+        In dev mode this section will render an empty search box.
+      -->
+      <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+      <div id="search"></div>
+      <script is:inline src="/pagefind/pagefind-ui.js"></script>
+      <script is:inline>
+        window.addEventListener('DOMContentLoaded', function() {
+          if (typeof PagefindUI !== 'undefined') {
+            new PagefindUI({ element: '#search', showImages: true });
+          }
+        });
+      </script>
+    </div>
+  </main>
+</BaseLayout>

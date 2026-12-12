@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#16213e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g3)"/>
+  <!-- Stadium lights effect -->
+  <circle cx="200" cy="100" r="60" fill="#fbbf24" opacity="0.08"/>
+  <circle cx="1000" cy="100" r="60" fill="#fbbf24" opacity="0.08"/>
+  <circle cx="600" cy="80" r="80" fill="#fbbf24" opacity="0.05"/>
+  <!-- Trophy shape -->
+  <path d="M530 350 L530 280 Q530 230 580 220 L620 220 Q670 230 670 280 L670 350 Q670 390 640 400 L640 430 L660 430 L660 450 L540 450 L540 430 L560 430 L560 400 Q530 390 530 350Z" fill="#f59e0b" opacity="0.9"/>
+  <path d="M530 270 Q500 270 490 240 Q480 200 510 200 L530 220Z" fill="#fbbf24" opacity="0.7"/>
+  <path d="M670 270 Q700 270 710 240 Q720 200 690 200 L670 220Z" fill="#fbbf24" opacity="0.7"/>
+  <!-- Stars -->
+  <text x="300" y="150" font-size="30" fill="#fbbf24" opacity="0.6" text-anchor="middle">★</text>
+  <text x="900" y="150" font-size="30" fill="#fbbf24" opacity="0.6" text-anchor="middle">★</text>
+  <text x="600" y="130" font-size="40" fill="#fbbf24" opacity="0.8" text-anchor="middle">★</text>
+  <text x="600" y="530" font-family="Georgia,serif" font-size="52" font-weight="bold" fill="white" text-anchor="middle">Championship Victory</text>
+  <text x="600" y="580" font-family="Arial,sans-serif" font-size="22" fill="#fbbf24" text-anchor="middle" opacity="0.8">34 – 28 · Overtime</text>
+</svg>

@@ -1,0 +1,111 @@
+---
+import { siteConfig } from '../config/site.ts';
+
+const brevoListId  = siteConfig.newsletter?.brevoListId;
+const brevoApiKey  = siteConfig.newsletter?.brevoApiKey;
+
+const isActive = !!(brevoListId && brevoApiKey);
+---
+
+{isActive && (
+  <section class="my-10 mx-auto max-w-xl bg-gray-50 dark:bg-gray-800 rounded-xl px-6 py-8 text-center shadow-sm">
+    <h2 class="font-serif font-bold text-xl text-gray-900 dark:text-white leading-snug">
+      Stay informed — get the latest news delivered to your inbox
+    </h2>
+
+    <form
+      id="newsletter-form"
+      novalidate
+      class="mt-5 flex flex-col sm:flex-row gap-2"
+      data-brevo-list-id={brevoListId}
+      data-brevo-api-key={brevoApiKey}
+    >
+      <label for="newsletter-email" class="sr-only">Email address</label>
+      <input
+        id="newsletter-email"
+        type="email"
+        name="email"
+        required
+        autocomplete="email"
+        placeholder="Your email address"
+        class="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent"
+      />
+      <button
+        type="submit"
+        class="flex-shrink-0 rounded-lg bg-accent-600 hover:bg-accent-700 active:bg-accent-800 text-white font-semibold text-sm px-5 py-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
+      >
+        Subscribe
+      </button>
+    </form>
+
+    <p
+      id="newsletter-error"
+      role="alert"
+      class="hidden mt-3 text-sm font-medium text-red-600 dark:text-red-400"
+    >
+      Something went wrong. Please try again.
+    </p>
+
+    <p
+      id="newsletter-success"
+      role="status"
+      class="hidden mt-4 text-base font-semibold text-gray-900 dark:text-white"
+    >
+      Thanks! You're subscribed.
+    </p>
+
+    <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+      No spam. Unsubscribe anytime.
+    </p>
+  </section>
+)}
+
+<script>
+  const form       = document.getElementById('newsletter-form') as HTMLFormElement | null;
+  const errorMsg   = document.getElementById('newsletter-error');
+  const successMsg = document.getElementById('newsletter-success');
+
+  if (form) {
+    form.addEventListener('submit', async (e: Event) => {
+      e.preventDefault();
+
+      const emailInput = form.querySelector<HTMLInputElement>('#newsletter-email');
+      const email      = emailInput?.value.trim() ?? '';
+      const listId     = form.dataset.brevoListId ?? '';
+      const apiKey     = form.dataset.brevoApiKey ?? '';
+
+      if (!email || !listId || !apiKey) return;
+
+      // Reset error state
+      errorMsg?.classList.add('hidden');
+
+      const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        const res = await fetch('https://api.brevo.com/v3/contacts', {
+          method: 'POST',
+          headers: {
+            'api-key': apiKey,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email,
+            listIds: [Number(listId)],
+            updateEnabled: true,
+          }),
+        });
+
+        if (!res.ok) {
+          throw new Error(`Brevo API error: ${res.status}`);
+        }
+
+        form.classList.add('hidden');
+        successMsg?.classList.remove('hidden');
+      } catch {
+        errorMsg?.classList.remove('hidden');
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
+</script>

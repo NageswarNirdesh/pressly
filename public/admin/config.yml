@@ -1,0 +1,73 @@
+backend:
+  name: git-gateway
+  branch: main
+
+local_backend: true
+
+media_folder: "public/images/articles"
+public_folder: "/images/articles"
+
+collections:
+  - name: "articles"
+    label: "Articles"
+    label_singular: "Article"
+    folder: "src/content/articles"
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    extension: "mdx"
+    format: "frontmatter"
+    sortable_fields: ["date", "title", "category"]
+    view_filters:
+      - label: "Drafts"
+        field: draft
+        pattern: true
+    fields:
+      - label: "Title"
+        name: "title"
+        widget: "string"
+        hint: "Article headline — keep it concise and compelling"
+      - label: "Publish Date"
+        name: "date"
+        widget: "datetime"
+        format: "YYYY-MM-DD"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        hint: "Date the article will be/was published"
+      - label: "Author"
+        name: "author"
+        widget: "string"
+        default: "Editorial Team"
+      - label: "Category"
+        name: "category"
+        widget: "select"
+        options:
+          - "Politics"
+          - "Technology"
+          - "Business"
+          - "Sports"
+          - "Health"
+          - "Entertainment"
+          - "World"
+          - "Local"
+      - label: "Excerpt"
+        name: "excerpt"
+        widget: "text"
+        hint: "1-2 sentence summary shown on article cards and in search results"
+      - label: "Featured Image"
+        name: "featuredImage"
+        widget: "image"
+        hint: "Main article image — will appear as card thumbnail and article hero"
+      - label: "YouTube Video ID"
+        name: "youtubeId"
+        widget: "string"
+        required: false
+        hint: "Optional: paste only the video ID (e.g. dQw4w9WgXcQ), not the full URL"
+      - label: "Save as Draft"
+        name: "draft"
+        widget: "boolean"
+        default: false
+        hint: "Toggle ON to save without publishing to the live site"
+      - label: "Article Content"
+        name: "body"
+        widget: "markdown"

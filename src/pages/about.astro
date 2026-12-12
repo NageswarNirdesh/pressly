@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site.ts';
+---
+
+<BaseLayout
+  title={`About | ${siteConfig.name}`}
+  description={`Learn about ${siteConfig.name} — our mission, our team, and what drives our coverage.`}
+>
+  <main id="main-content">
+    <div class="max-w-2xl mx-auto py-12 px-4">
+
+      <header class="mb-8 border-b border-gray-200 pb-6">
+        <h1 class="font-serif text-4xl font-bold text-gray-900">
+          About {siteConfig.name}
+        </h1>
+        <p class="mt-2 text-xl text-gray-600 italic">{siteConfig.tagline}</p>
+      </header>
+
+      <article class="prose prose-lg max-w-none font-sans text-gray-800 space-y-6">
+        <p>
+          {siteConfig.name} was founded with a single conviction: that quality journalism
+          should be accessible to everyone. In an era of information overload, we believe
+          readers deserve clear, accurate, and thoughtfully presented news — without
+          paywalls or sensationalism standing in the way. From breaking headlines to
+          in-depth analysis, every story we publish is held to the same editorial standard.
+        </p>
+
+        <p>
+          Our editorial team is made up of experienced journalists, writers, and editors
+          who cover a wide range of topics including politics, technology, business,
+          culture, and global affairs. We take pride in verifying every claim before it
+          reaches our readers, correcting errors transparently, and giving voice to
+          perspectives that are too often overlooked by mainstream outlets. Independence
+          from political and corporate influence is not just a policy for us — it is the
+          foundation everything we do is built upon.
+        </p>
+
+        <p>
+          Beyond the newsroom, {siteConfig.name} is committed to building a community
+          where curious readers can engage with the stories that shape their world. We
+          welcome feedback, story tips, and thoughtful discussion. Whether you have been
+          with us since the beginning or are discovering us for the first time, we are
+          glad you are here — and we look forward to continuing to earn your trust with
+          every article we publish.
+        </p>
+      </article>
+
+      <section class="mt-12 p-6 bg-gray-50 rounded-xl border border-gray-200" aria-labelledby="contact-heading">
+        <h3 id="contact-heading" class="font-serif text-xl font-bold text-gray-900 mb-2">
+          Get in Touch
+        </h3>
+        <p class="font-sans text-gray-600 mb-3">
+          We welcome tips, corrections, and reader mail. The best way to reach our
+          editorial team is by email.
+        </p>
+        <a
+          href={`mailto:${siteConfig.contactEmail}`}
+          class="read-more-link text-accent-600 font-medium hover:underline"
+        >
+          {siteConfig.contactEmail}
+        </a>
+      </section>
+
+    </div>
+  </main>
+</BaseLayout>

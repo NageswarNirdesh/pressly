@@ -1,0 +1,67 @@
+---
+import SEOHead from '../components/SEOHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BreakingNewsBanner from '../components/BreakingNewsBanner.astro';
+import { siteConfig } from '../config/site.ts';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  publishedDate?: string;
+  author?: string;
+}
+
+const { title, description, image, type, publishedDate, author } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <SEOHead
+      title={title}
+      description={description ?? siteConfig.description}
+      image={image}
+      type={type}
+      publishedDate={publishedDate}
+      author={author}
+    />
+    {siteConfig.adsPublisherId && (
+      <script
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsPublisherId}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
+    {siteConfig.googleAnalyticsId && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${siteConfig.googleAnalyticsId}`}></script>
+        <script define:vars={{ gaId: siteConfig.googleAnalyticsId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(...args) { window.dataLayer.push(args); }
+          gtag('js', new Date());
+          gtag('config', gaId);
+        </script>
+      </>
+    )}
+    {/* Dark mode: apply saved preference before paint to avoid flash */}
+    <script is:inline>
+      (function() {
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 font-sans antialiased">
+    <BreakingNewsBanner />
+    <Header />
+    <slot />
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,15 @@
+---
+interface Props {
+  category: string;
+}
+
+const { category } = Astro.props;
+const slug = category.toLowerCase().replace(/\s+/g, '-');
+---
+
+<a
+  href={'/category/' + slug + '/1'}
+  class="inline-block px-2 py-0.5 text-xs font-medium bg-accent-100 text-accent-700 rounded-full hover:bg-accent-200 transition-colors"
+>
+  {category}
+</a>

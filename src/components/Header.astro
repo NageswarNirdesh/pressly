@@ -1,0 +1,152 @@
+---
+import { siteConfig } from '../config/site.ts';
+import SearchBar from './SearchBar.astro';
+---
+
+<a class="skip-link sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-accent-600 focus:rounded focus:shadow-md focus:outline-none" href="#main-content">
+  Skip to main content
+</a>
+
+<header class="sticky top-0 z-40 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between h-16">
+
+      {/* Logo */}
+      <a href="/" class="flex items-center shrink-0" aria-label={`${siteConfig.name} home`}>
+        {siteConfig.logo ? (
+          <img
+            src={siteConfig.logo}
+            alt={siteConfig.logoText}
+            class="h-8 w-auto"
+          />
+        ) : (
+          <span class="font-serif font-bold text-xl text-gray-900">
+            {siteConfig.logoText}
+          </span>
+        )}
+      </a>
+
+      {/* Desktop nav */}
+      <nav aria-label="Main navigation" class="hidden md:flex items-center gap-6">
+        {siteConfig.nav.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-accent-600 dark:hover:text-accent-400 transition-colors"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      {/* Search + Dark mode toggle — desktop */}
+      <div class="hidden md:flex items-center gap-3">
+        <SearchBar />
+        <button
+          id="dark-mode-toggle"
+          type="button"
+          aria-label="Toggle dark mode"
+          class="p-2 rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+        >
+          {/* Sun icon (shown in dark mode) */}
+          <svg id="icon-sun" class="h-5 w-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 7a5 5 0 110 10A5 5 0 0112 7z" />
+          </svg>
+          {/* Moon icon (shown in light mode) */}
+          <svg id="icon-moon" class="h-5 w-5 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Hamburger button — mobile only */}
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open navigation menu"
+        class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-accent-600 hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-accent-600"
+      >
+        {/* 3-line hamburger icon */}
+        <svg
+          id="hamburger-icon"
+          class="h-6 w-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        {/* X / close icon, hidden by default */}
+        <svg
+          id="close-icon"
+          class="h-6 w-6 hidden"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  {/* Mobile nav dropdown */}
+  <nav
+    id="mobile-menu"
+    aria-label="Mobile navigation"
+    class="hidden md:hidden border-t border-gray-200 bg-white"
+  >
+    <ul class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-1">
+      {siteConfig.nav.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class="block py-2 px-3 rounded-md text-sm font-medium text-gray-700 hover:text-accent-600 hover:bg-gray-50 transition-colors"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn') as HTMLButtonElement | null;
+  const menu = document.getElementById('mobile-menu') as HTMLElement | null;
+  const hamburgerIcon = document.getElementById('hamburger-icon') as SVGElement | null;
+  const closeIcon = document.getElementById('close-icon') as SVGElement | null;
+
+  if (btn && menu && hamburgerIcon && closeIcon) {
+    btn.addEventListener('click', () => {
+      const isOpen = !menu.classList.contains('hidden');
+
+      if (isOpen) {
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-label', 'Open navigation menu');
+        hamburgerIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+      } else {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.setAttribute('aria-label', 'Close navigation menu');
+        hamburgerIcon.classList.add('hidden');
+        closeIcon.classList.remove('hidden');
+      }
+    });
+  }
+
+  const darkToggle = document.getElementById('dark-mode-toggle') as HTMLButtonElement | null;
+  if (darkToggle) {
+    darkToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    });
+  }
+</script>

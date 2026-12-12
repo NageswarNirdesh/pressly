@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import CategoryBadge from '../components/CategoryBadge.astro';
+import AdSlot from '../components/AdSlot.astro';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
+import { siteConfig } from '../config/site.ts';
+import type { Article } from '../types/index.ts';
+
+const allArticles = await getCollection('articles');
+const published = allArticles
+  .filter((a: any) => !a.data.draft)
+  .sort((a: any, b: any) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+
+const latest = published.slice(0, 6).map((a: any): Article => ({ slug: a.slug, ...a.data }));
+const hero = latest[0];
+const grid = latest.slice(1, 6);
+
+const heroDate = hero
+  ? new Date(hero.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+  : '';
+---
+
+<BaseLayout title={siteConfig.name} description={siteConfig.description}>
+  <main id="main-content">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+      {/* ── Hero ─────────────────────────────────────────────────────────── */}
+      {hero && (
+        <section aria-label="Featured article" class="mb-10">
+          <div class="relative overflow-hidden rounded-xl aspect-[21/9] md:aspect-[21/7]">
+            <img
+              src={hero.featuredImage}
+              alt={hero.title}
+              class="absolute inset-0 w-full h-full object-cover"
+              loading="eager"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+
+            {/* Full-card link for accessibility */}
+            <a
+              href={`/${hero.slug}`}
+              class="absolute inset-0 z-10"
+              aria-label={`Read article: ${hero.title}`}
+            ></a>
+
+            <div class="absolute bottom-0 left-0 right-0 p-6 md:p-10 text-white z-20 pointer-events-none">
+              <span class="pointer-events-auto">
+                <CategoryBadge category={hero.category} variant="light" />
+              </span>
+              <h1 class="font-serif text-2xl md:text-4xl font-bold mt-2 leading-tight">
+                {hero.title}
+              </h1>
+              <p class="text-sm md:text-base opacity-90 mt-2 line-clamp-2">
+                {hero.excerpt}
+              </p>
+              <div class="flex items-center gap-4 mt-3 text-sm pointer-events-auto">
+                <time datetime={hero.date}>{heroDate}</time>
+                <a href={`/${hero.slug}`} class="text-white underline read-more-link">
+                  Read More →
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Ad Slot ──────────────────────────────────────────────────────── */}
+      <AdSlot slot="homepage-top" />
+
+      {/* ── Latest News ──────────────────────────────────────────────────── */}
+      {grid.length > 0 && (
+        <section aria-label="Latest news articles">
+          <div class="flex items-center justify-between mb-6 border-b border-gray-200 pb-3">
+            <h2 class="font-serif text-2xl font-bold text-gray-900">Latest News</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {grid.map((article: Article) => (
+              <ArticleCard article={article} />
+            ))}
+          </div>
+
+          <div class="flex justify-end">
+            <a
+              href="/articles/1"
+              class="read-more-link border border-gray-200 px-4 py-2 rounded text-gray-700 hover:bg-gray-50 transition-colors font-medium"
+            >
+              View All Articles →
+            </a>
+          </div>
+        </section>
+      )}
+
+      {/* Empty state */}
+      {latest.length === 0 && (
+        <div class="text-center py-24 text-gray-500">
+          <p class="font-serif text-xl">No articles published yet.</p>
+        </div>
+      )}
+
+    </div>
+
+    {/* Newsletter signup */}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+      <NewsletterSignup />
+    </div>
+
+  </main>
+</BaseLayout>

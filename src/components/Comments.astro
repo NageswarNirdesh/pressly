@@ -1,0 +1,94 @@
+---
+import { siteConfig } from '../config/site.ts';
+
+const repo       = siteConfig.giscus?.repo;
+const repoId     = siteConfig.giscus?.repoId;
+const categoryId = siteConfig.giscus?.categoryId;
+
+const isActive = !!(repo && repoId && categoryId);
+---
+
+{isActive && (
+  <section class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
+    <h2 class="font-serif font-bold text-xl text-gray-900 dark:text-white mb-6">
+      Comments
+    </h2>
+    <!-- Giscus mounts here. Data attributes carry config to the script below. -->
+    <div
+      class="giscus"
+      data-repo={repo}
+      data-repo-id={repoId}
+      data-category-id={categoryId}
+    ></div>
+  </section>
+)}
+
+<script>
+  /**
+   * Dynamically bootstrap Giscus when the .giscus container is present,
+   * reading config from its data attributes so no define:vars is needed.
+   */
+  const container = document.querySelector<HTMLElement>('.giscus');
+
+  if (container) {
+    const gRepo       = container.dataset.repo       ?? '';
+    const gRepoId     = container.dataset.repoId     ?? '';
+    const gCategoryId = container.dataset.categoryId ?? '';
+
+    if (gRepo && gRepoId && gCategoryId) {
+      // Build and insert the Giscus <script> element
+      const script = document.createElement('script');
+      script.src                          = 'https://giscus.app/client.js';
+      script.setAttribute('data-repo',              gRepo);
+      script.setAttribute('data-repo-id',           gRepoId);
+      script.setAttribute('data-category-id',       gCategoryId);
+      script.setAttribute('data-mapping',           'pathname');
+      script.setAttribute('data-strict',            '0');
+      script.setAttribute('data-reactions-enabled', '1');
+      script.setAttribute('data-emit-metadata',     '0');
+      script.setAttribute('data-input-position',    'top');
+      script.setAttribute('data-theme',             'light');
+      script.setAttribute('data-lang',              'en');
+      script.setAttribute('crossorigin',            'anonymous');
+      script.async = true;
+
+      // Insert as a sibling after the container (standard Giscus setup)
+      container.insertAdjacentElement('afterend', script);
+
+      // ── Dark mode sync ────────────────────────────────────────────────────
+      function setGiscusTheme(theme: string): void {
+        const iframe = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+        if (iframe) {
+          iframe.contentWindow?.postMessage(
+            { giscus: { setConfig: { theme } } },
+            'https://giscus.app',
+          );
+        }
+      }
+
+      const html = document.documentElement;
+
+      // Set the correct theme once the iframe has loaded
+      window.addEventListener(
+        'message',
+        (event: MessageEvent) => {
+          if (
+            event.origin === 'https://giscus.app' &&
+            typeof event.data === 'object' &&
+            event.data !== null &&
+            'giscus' in event.data
+          ) {
+            // Iframe is ready — apply current theme
+            setGiscusTheme(html.classList.contains('dark') ? 'dark' : 'light');
+          }
+        },
+        { once: true },
+      );
+
+      // Watch for future dark-mode class changes on <html>
+      new MutationObserver(() => {
+        setGiscusTheme(html.classList.contains('dark') ? 'dark' : 'light');
+      }).observe(html, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+</script>

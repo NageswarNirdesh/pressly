@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryBadge from '../components/CategoryBadge.astro';
+import AdSlot from '../components/AdSlot.astro';
+import YouTubeEmbed from '../components/YouTubeEmbed.astro';
+import ReadingTime from '../components/ReadingTime.astro';
+import SocialShare from '../components/SocialShare.astro';
+import RelatedArticles from '../components/RelatedArticles.astro';
+import Comments from '../components/Comments.astro';
+import { siteConfig } from '../config/site.ts';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles
+    .filter(a => !a.data.draft)
+    .map(a => ({ params: { slug: a.slug } }));
+}
+
+const { slug } = Astro.params;
+const articles = await getCollection('articles');
+const entry = articles.find(a => a.slug === slug);
+if (!entry) return Astro.redirect('/');
+
+const { Content, remarkPluginFrontmatter } = await entry.render();
+const article = { slug: entry.slug, ...entry.data };
+const articleUrl = `${siteConfig.url}/${article.slug}`;
+const formattedDate = new Date(article.date).toLocaleDateString('en-US', {
+  year: 'numeric', month: 'long', day: 'numeric'
+});
+const ogImage = article.featuredImage
+  ? new URL(article.featuredImage, siteConfig.url).href
+  : undefined;
+---
+
+<BaseLayout
+  title={`${article.title} | ${siteConfig.name}`}
+  description={article.excerpt}
+  image={ogImage}
+  type="article"
+  publishedDate={article.date}
+  author={article.author}
+>
+  <main id="main-content" class="flex-1">
+
+    <!-- Featured image hero (full width, above container) -->
+    {article.featuredImage && (
+      <div class="w-full aspect-video overflow-hidden bg-gray-100">
+        <img
+          src={article.featuredImage}
+          alt={article.title}
+          class="w-full h-full object-cover"
+          loading="eager"
+        />
+      </div>
+    )}
+
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 lg:py-12">
+
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <a href="/" class="hover:text-accent-600 transition-colors">Home</a>
+        <span aria-hidden="true">›</span>
+        <a href={`/category/${article.category.toLowerCase().replace(/\s+/g, '-')}/1`} class="hover:text-accent-600 transition-colors capitalize">{article.category}</a>
+        <span aria-hidden="true">›</span>
+        <span class="text-gray-900 line-clamp-1">{article.title}</span>
+      </nav>
+
+      <!-- Article header -->
+      <header class="mb-8">
+        <CategoryBadge category={article.category} />
+        <h1 class="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mt-3 leading-tight">
+          {article.title}
+        </h1>
+        <p class="text-lg text-gray-600 mt-4 leading-relaxed">{article.excerpt}</p>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-500 dark:text-gray-400">
+          <time datetime={article.date} class="font-medium">{formattedDate}</time>
+          <span>·</span>
+          <span>By <span class="font-medium text-gray-700 dark:text-gray-300">{article.author}</span></span>
+          <span>·</span>
+          <ReadingTime body={entry.body} />
+        </div>
+      </header>
+
+      <!-- Ad slot above content -->
+      <AdSlot slot="article-top" class="mb-8" />
+
+      <!-- YouTube embed if present -->
+      {article.youtubeId && (
+        <div class="mb-8">
+          <YouTubeEmbed youtubeId={article.youtubeId} title={article.title} />
+        </div>
+      )}
+
+      <!-- Article body -->
+      <div class="prose prose-lg max-w-none
+                  prose-headings:font-serif prose-headings:text-gray-900
+                  prose-p:text-gray-700 prose-p:leading-relaxed
+                  prose-a:text-accent-600 prose-a:no-underline hover:prose-a:underline
+                  prose-img:rounded-lg prose-img:shadow-sm
+                  prose-blockquote:border-accent-500 prose-blockquote:text-gray-600">
+        <Content />
+      </div>
+
+      <!-- Ad slot below content -->
+      <AdSlot slot="article-bottom" class="mt-10 mb-4" />
+
+      <!-- Social sharing -->
+      <SocialShare title={article.title} url={articleUrl} />
+
+      <!-- Related articles -->
+      <RelatedArticles category={article.category} currentSlug={article.slug} />
+
+      <!-- Comments -->
+      <Comments />
+
+    </div>
+  </main>
+</BaseLayout>

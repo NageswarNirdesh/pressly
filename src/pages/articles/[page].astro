@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Pagination from '../../components/Pagination.astro';
+import { siteConfig } from '../../config/site.ts';
+import type { Article } from '../../types/index.ts';
+
+export async function getStaticPaths({ paginate }: { paginate: Function }) {
+  const allArticles = await getCollection('articles');
+  const published = allArticles
+    .filter((a: any) => !a.data.draft)
+    .sort((a: any, b: any) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+  return paginate(published, { pageSize: siteConfig.articlesPerPage });
+}
+
+const { page } = Astro.props;
+const articles: Article[] = page.data.map((a: any) => ({ slug: a.slug, ...a.data }));
+---
+
+<BaseLayout
+  title={`All Articles — Page ${page.currentPage} | ${siteConfig.name}`}
+  description={`Browse all published articles from ${siteConfig.name}. Page ${page.currentPage} of ${page.lastPage}.`}
+>
+  <main id="main-content">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+      {/* ── Breadcrumb ───────────────────────────────────────────────────── */}
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <ol class="flex items-center gap-2 text-sm text-gray-500 font-sans">
+          <li>
+            <a href="/" class="hover:text-accent-600 hover:underline">Home</a>
+          </li>
+          <li aria-hidden="true" class="text-gray-300">›</li>
+          <li class="text-gray-900 font-medium" aria-current="page">All Articles</li>
+        </ol>
+      </nav>
+
+      {/* ── Heading ──────────────────────────────────────────────────────── */}
+      <div class="flex items-baseline gap-3 mb-6 border-b border-gray-200 pb-3">
+        <h1 class="font-serif text-3xl font-bold text-gray-900">All Articles</h1>
+        <span class="text-gray-500 font-sans text-sm">({page.total} articles)</span>
+      </div>
+
+      {/* ── Article Grid ─────────────────────────────────────────────────── */}
+      {articles.length > 0 ? (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+          {articles.map((article: Article) => (
+            <ArticleCard article={article} />
+          ))}
+        </div>
+      ) : (
+        <p class="text-center py-16 text-gray-500 font-sans">No articles found.</p>
+      )}
+
+      {/* ── Pagination ───────────────────────────────────────────────────── */}
+      {page.lastPage > 1 && (
+        <Pagination
+          currentPage={page.currentPage}
+          totalPages={page.lastPage}
+          baseUrl="/articles"
+        />
+      )}
+
+    </div>
+  </main>
+</BaseLayout>

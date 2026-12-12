@@ -1,0 +1,43 @@
+---
+import { siteConfig } from '../config/site.ts';
+import type { } from '../types/index.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  canonical?: string;
+  type?: 'website' | 'article';
+  publishedDate?: string;
+  author?: string;
+}
+
+const { title, description, image, canonical, type = 'website', publishedDate, author } = Astro.props;
+const canonicalURL = canonical ?? new URL(Astro.url.pathname, siteConfig.url).href;
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalURL} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+<!-- Open Graph -->
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:type" content={type} />
+{image && <meta property="og:image" content={image} />}
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{image && <meta name="twitter:image" content={image} />}
+
+<!-- Article specific -->
+{type === 'article' && publishedDate && <meta property="article:published_time" content={publishedDate} />}
+{type === 'article' && author && <meta property="article:author" content={author} />}

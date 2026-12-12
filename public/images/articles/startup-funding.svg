@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f2027"/>
+      <stop offset="50%" style="stop-color:#203a43"/>
+      <stop offset="100%" style="stop-color:#2c5364"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g2)"/>
+  <!-- Chart bars -->
+  <rect x="200" y="380" width="80" height="150" fill="#34d399" opacity="0.7" rx="4"/>
+  <rect x="320" y="300" width="80" height="230" fill="#34d399" opacity="0.7" rx="4"/>
+  <rect x="440" y="230" width="80" height="300" fill="#34d399" opacity="0.7" rx="4"/>
+  <rect x="560" y="150" width="80" height="380" fill="#10b981" opacity="0.9" rx="4"/>
+  <rect x="680" y="200" width="80" height="330" fill="#34d399" opacity="0.6" rx="4"/>
+  <!-- Trend line -->
+  <polyline points="240,370 360,290 480,220 600,140 720,190" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-dasharray="8,4" opacity="0.8"/>
+  <text x="600" y="90" font-family="Georgia,serif" font-size="52" font-weight="bold" fill="white" text-anchor="middle">$180M Series B</text>
+  <text x="600" y="145" font-family="Georgia,serif" font-size="30" fill="#6ee7b7" text-anchor="middle">Record Funding Round</text>
+  <text x="600" y="590" font-family="Arial,sans-serif" font-size="22" fill="white" text-anchor="middle" opacity="0.55">Technology</text>
+</svg>
